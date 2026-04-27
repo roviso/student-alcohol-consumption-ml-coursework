@@ -28,17 +28,17 @@ def plot_regression_results(results: dict, title: str = 'Regression comparison',
     plt.show()
 
 
-def plot_confusion_matrices(clf_results: dict, save_dir: str = '../results/figures/'):
+def plot_confusion_matrices(clf_results: dict, y_test, save_dir: str = '../results/figures/'):
     n = len(clf_results)
     fig, axes = plt.subplots(1, n, figsize=(4 * n, 4))
     if n == 1:
         axes = [axes]
     for ax, (name, res) in zip(axes, clf_results.items()):
-        # y_test not stored — caller must pass it or we skip
         if 'y_pred' not in res:
             continue
-        cm = confusion_matrix(res.get('y_test', []), res['y_pred'])
-        sns.heatmap(cm, annot=True, fmt='d', ax=ax, cbar=False)
+        cm = confusion_matrix(y_test, res['y_pred'])
+        sns.heatmap(cm, annot=True, fmt='d', ax=ax, cbar=False,
+                    xticklabels=['Fail', 'Pass'], yticklabels=['Fail', 'Pass'])
         ax.set_title(name)
         ax.set_xlabel('Predicted')
         ax.set_ylabel('Actual')
@@ -75,8 +75,8 @@ def plot_feature_importance(pipeline, X_train, top_n: int = 20, save_path: str =
     df = df.sort_values('importance', ascending=False).head(top_n)
 
     plt.figure(figsize=(10, 6))
-    sns.barh(df['feature'][::-1], df['importance'][::-1])
-    plt.title(f'Top {top_n} feature importances')
+    plt.barh(df['feature'][::-1].values, df['importance'][::-1].values, edgecolor='black')
+    plt.title(f'Top {top_n} Feature Importances (Random Forest)')
     plt.xlabel('Importance')
     plt.tight_layout()
     if save_path:
